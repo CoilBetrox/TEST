@@ -8,11 +8,16 @@ class DomainEventPublisher
     public static function publish(object $event): void
     {
         self::$events[] = $event;
-        event($event);
+        //event($event);
     }
     
     public static function getEvents(): array
     {
         return self::$events;
+    }
+
+    public static function clear(): void
+    {
+        self::$events = [];
     }
 }

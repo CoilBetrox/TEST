@@ -196,6 +196,9 @@ return [
         App\Providers\RouteServiceProvider::class,
         App\Providers\BookingServiceProvider::class,
 
+        // ... otros providers
+        Modules\Booking\Providers\BookingServiceProvider::class,
+
     ],
 
     /*

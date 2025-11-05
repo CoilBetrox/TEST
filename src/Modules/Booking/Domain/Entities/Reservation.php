@@ -4,6 +4,7 @@ namespace Modules\Booking\Domain\Entities;
 use Modules\Booking\Domain\ValueObjects\{ReservationId, ReservationPeriod, ReservationStatus};
 use Modules\Shared\Domain\ValueObjects\{SpaceId, UserId, Money};
 use Modules\Booking\Domain\Events\ReservationCreated;
+use Modules\Shared\Domain\Events\DomainEventPublisher;
 
 class Reservation
 {
@@ -25,14 +26,7 @@ class Reservation
     ): self {
         $reservation = new self($id, $spaceId, $userId, $period, $totalPrice, ReservationStatus::pending());
         
-        event(new ReservationCreated(
-            $reservation->id->value(),
-            $reservation->spaceId->value(),
-            $reservation->userId->value(),
-            $reservation->totalPrice->amount()
-        ));
-        
-        \Modules\Shared\Domain\Events\DomainEventPublisher::publish(
+        DomainEventPublisher::publish(
             new ReservationCreated(
                 $reservation->id->value(),
                 $reservation->spaceId->value(),
@@ -42,6 +36,15 @@ class Reservation
         );
         
         return $reservation;
+    }
+    
+    public function cancel(): void
+    {
+        if (!$this->status->isCancellable()) {
+            throw new \DomainException('Reservation cannot be cancelled');
+        }
+        
+        $this->status = ReservationStatus::cancelled();
     }
     
     public function id(): ReservationId { return $this->id; }
